@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Clock & Timer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+
+    #clock {
+      font-size: 4em;
+      font-weight: bold;
+      margin-bottom: 40px;
+      letter-spacing: 2px;
+    }
+
+    .timer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .timer input {
+      width: 60px;
+      text-align: center;
+      font-size: 1.5em;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      padding: 5px;
+    }
+
+    button {
+      background-color: #ff9800;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1.1em;
+    }
+
+    button:hover {
+      background-color: #e68900;
+    }
+
+    #timerDisplay {
+      font-size: 3em;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🕒 Digital Clock & Timer</h1>
+  <div id="clock">00:00:00</div>
+
+  <div class="timer">
+    <div>
+      <input type="number" id="hours" placeholder="HH" min="0" />
+      <input type="number" id="minutes" placeholder="MM" min="0" max="59" />
+      <input type="number" id="seconds" placeholder="SS" min="0" max="59" />
+    </div>
+    <div>
+      <button id="start">Start Timer</button>
+      <button id="stop">Stop</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div id="timerDisplay">00:00:00</div>
+  </div>
+
+  <script>
+    // Digital Clock
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Timer
+    let timerInterval;
+    let totalSeconds = 0;
+
+    function updateTimerDisplay() {
+      const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(totalSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${hrs}:${mins}:${secs}`;
+    }
+
+    document.getElementById('start').addEventListener('click', () => {
+      const hours = parseInt(document.getElementById('hours').value) || 0;
+      const minutes = parseInt(document.getElementById('minutes').value) || 0;
+      const seconds = parseInt(document.getElementById('seconds').value) || 0;
+      if (totalSeconds === 0) {
+        totalSeconds = hours * 3600 + minutes * 60 + seconds;
+      }
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (totalSeconds <= 0) {
+          clearInterval(timerInterval);
+          alert('⏰ Time’s up!');
+        } else {
+          totalSeconds--;
+          updateTimerDisplay();
+        }
+      }, 1000);
+    });
+
+    document.getElementById('stop').addEventListener('click', () => {
+      clearInterval(timerInterval);
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      totalSeconds = 0;
+      updateTimerDisplay();
+      document.getElementById('hours').value = '';
+      document.getElementById('minutes').value = '';
+      document.getElementById('seconds').value = '';
+    });
+
+    updateTimerDisplay();
+  </script>
+</body>
+</html>
